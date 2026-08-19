@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Private Chat ♡</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#fff5f8,#f7f0ff);
+    color:#4b3540;
+}
+
+.login-card{
+    width:90%;
+    max-width:380px;
+    padding:32px 24px;
+    border-radius:28px;
+    background:rgba(255,255,255,.82);
+    box-shadow:0 15px 45px rgba(100,50,80,.15);
+    backdrop-filter:blur(15px);
+    text-align:center;
+}
+
+.heart{
+    font-size:42px;
+    margin-bottom:10px;
+    animation:pulse 1.8s infinite;
+}
+
+@keyframes pulse{
+    0%,100%{
+        transform:scale(1)
+    }
+
+    50%{
+        transform:scale(1.12)
+    }
+}
+
+h1{
+    font-size:25px;
+    margin-bottom:7px;
+}
+
+.subtitle{
+    font-size:13px;
+    color:#9b7b88;
+    margin-bottom:28px;
+}
+
+.input-box{
+    text-align:left;
+    margin-bottom:16px;
+}
+
+.input-box label{
+    display:block;
+    font-size:12px;
+    margin:0 0 7px 5px;
+    color:#8d6d7a;
+}
+
+.input-box input{
+    width:100%;
+    border:1px solid #ead9e1;
+    outline:none;
+    padding:14px 15px;
+    border-radius:15px;
+    font-size:14px;
+    background:#fffafd;
+    color:#49333e;
+}
+
+.input-box input:focus{
+    border-color:#d89ab4;
+    box-shadow:0 0 0 3px rgba(216,154,180,.12);
+}
+
+
+/* ==========================================
+   PASSWORD SHOW / HIDE
+========================================== */
+
+.password-wrap{
+    position:relative;
+    width:100%;
+}
+
+.password-wrap input{
+    padding-right:48px;
+}
+
+.password-toggle{
+    position:absolute;
+
+    right:12px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    width:30px;
+    height:30px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border:0;
+    outline:none;
+
+    background:transparent;
+
+    font-size:17px;
+
+    cursor:pointer;
+
+    padding:0;
+
+    opacity:.65;
+
+    -webkit-tap-highlight-color:transparent;
+}
+
+.password-toggle:active{
+    transform:translateY(-50%) scale(.9);
+}
+
+.password-toggle:hover{
+    opacity:.9;
+}
+
+
+.login-btn{
+    width:100%;
+    border:0;
+    padding:14px;
+    border-radius:15px;
+    margin-top:8px;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(135deg,#d88da9,#a987c5);
+    box-shadow:0 8px 20px rgba(180,120,150,.2);
+}
+
+.login-btn:active{
+    transform:scale(.98);
+}
+
+.login-btn:disabled{
+    opacity:.6;
+}
+
+.message{
+    min-height:20px;
+    margin-top:15px;
+    font-size:12px;
+}
+
+.footer{
+    margin-top:22px;
+    font-size:10px;
+    color:#b095a0;
+    letter-spacing:1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="heart">♡</div>
+
+    <h1>Private Chat</h1>
+
+    <div class="subtitle">
+        A little private place for two
+    </div>
+
+    <form id="loginForm">
+
+        <div class="input-box">
+
+            <label>USERNAME</label>
+
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter username"
+                autocomplete="username"
+                required
+            >
+
+        </div>
+
+
+        <div class="input-box">
+
+            <label>PASSWORD</label>
+
+            <div class="password-wrap">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    id="passwordToggle"
+                    aria-label="Show password"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="login-btn"
+            id="loginBtn"
+        >
+            LOGIN ♡
+        </button>
+
+    </form>
+
+
+    <div
+        class="message"
+        id="message"
+    ></div>
+
+
+    <div class="footer">
+        RIFAT ♡ MORIOM
+    </div>
+
+</div>
+
+
+
+<!-- Firebase -->
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword
+} from
+"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+
+
+/* ==========================================
+   FIREBASE CONFIG
+========================================== */
+
+const firebaseConfig = {
+
+    apiKey:
+    "AIzaSyBXXBf0S56tnAmkJrc6yCzBr9H-Zad01no",
+
+    authDomain:
+    "privet-chat-5a73a.firebaseapp.com",
+
+    projectId:
+    "privet-chat-5a73a",
+
+    storageBucket:
+    "privet-chat-5a73a.firebasestorage.app",
+
+    messagingSenderId:
+    "248439054877",
+
+    appId:
+    "1:248439054877:web:b403ea69aebc85fe98dcf4"
+};
+
+
+
+/* ==========================================
+   INITIALIZE FIREBASE
+========================================== */
+
+const app =
+initializeApp(firebaseConfig);
+
+const auth =
+getAuth(app);
+
+
+
+/* ==========================================
+   ELEMENTS
+========================================== */
+
+const form =
+document.getElementById("loginForm");
+
+const username =
+document.getElementById("username");
+
+const password =
+document.getElementById("password");
+
+const button =
+document.getElementById("loginBtn");
+
+const message =
+document.getElementById("message");
+
+const passwordToggle =
+document.getElementById("passwordToggle");
+
+
+
+/* ==========================================
+   PASSWORD SHOW / HIDE
+========================================== */
+
+passwordToggle.addEventListener(
+    "click",
+    ()=>{
+
+        if(password.type === "password"){
+
+            password.type = "text";
+
+            passwordToggle.textContent =
+            "🙈";
+
+            passwordToggle.setAttribute(
+                "aria-label",
+                "Hide password"
+            );
+
+        }else{
+
+            password.type = "password";
+
+            passwordToggle.textContent =
+            "👁️";
+
+            passwordToggle.setAttribute(
+                "aria-label",
+                "Show password"
+            );
+
+        }
+
+    }
+);
+
+
+
+/* ==========================================
+   USERNAME → INTERNAL FIREBASE EMAIL
+========================================== */
+
+function getInternalEmail(username){
+
+    const name =
+    username.trim().toLowerCase();
+
+
+    if(name === "rifat"){
+
+        return "rifat@privetchat.app";
+
+    }
+
+
+    if(name === "moriom"){
+
+        return "moriom@privetchat.app";
+
+    }
+
+
+    return null;
+
+}
+
+
+
+/* ==========================================
+   LOGIN
+========================================== */
+
+form.addEventListener(
+    "submit",
+    async (event)=>{
+
+        event.preventDefault();
+
+
+        const user =
+        username.value.trim();
+
+
+        const pass =
+        password.value;
+
+
+        const email =
+        getInternalEmail(user);
+
+
+
+        if(!email){
+
+            message.textContent =
+            "Username not found.";
+
+            message.style.color =
+            "#c56b82";
+
+            return;
+
+        }
+
+
+
+        button.disabled = true;
+
+        button.textContent =
+        "LOGGING IN...";
+
+
+
+        try{
+
+            await signInWithEmailAndPassword(
+                auth,
+                email,
+                pass
+            );
+
+
+            message.textContent =
+            "Login successful ♡";
+
+            message.style.color =
+            "#679b7b";
+
+
+
+            /*
+             * Temporary test.
+             * Next step will open the actual chat page.
+             */
+
+            setTimeout(()=>{
+    window.location.href = "chat.html";
+},500);
+
+
+
+        }catch(error){
+
+            console.error(error);
+
+
+            message.textContent =
+            "Wrong username or password.";
+
+            message.style.color =
+            "#c56b82";
+
+
+            button.disabled = false;
+
+            button.textContent =
+            "LOGIN ♡";
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
